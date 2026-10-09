@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { db } from '@/lib/db';
 import { getCurrentUser, requireAdmin, apiResponse, apiError } from '@/lib/auth';
+import { notifyNewInquiry } from '@/lib/mail';
 import { z } from 'zod';
 
 // Schema for creating an inquiry
@@ -86,7 +87,7 @@ export async function POST(request: NextRequest) {
     }
     
     const data = result.data;
-    
+
     // Create inquiry
     const inquiry = await db.inquiry.create({
       data: {
@@ -98,7 +99,16 @@ export async function POST(request: NextRequest) {
         source: data.source || 'website',
       },
     });
-    
+
+    // Tell someone. Before this existed the row was saved and nobody was
+    // notified, so the only way to find a lead was to open the admin panel —
+    // which is why the first enquiry the site ever received sat unanswered for
+    // fifty days. notifyNewInquiry never rejects and is bounded by a timeout,
+    // so the enquiry is already safe at this point regardless of what happens
+    // next. Deliberately not wrapped in try/catch: adding one would imply this
+    // call can throw, and the whole contract of that module is that it cannot.
+    await notifyNewInquiry(inquiry);
+
     return apiResponse({
       success: true,
       message: 'Inquiry submitted successfully. We will get back to you soon!',

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { notifyNewOrder } from '@/lib/mail';
 
 // Generate unique order number
 function generateOrderNumber(): string {
@@ -112,6 +113,24 @@ export async function POST(request: NextRequest) {
     });
 
     console.log('Order created:', order.orderNumber, 'with', attachments?.length || 0, 'attachments');
+
+    // Tell someone, and confirm to the student. Until this existed the promise
+    // on the next line was one the system had no mechanism to keep: the order
+    // was saved and nobody was notified. notifyNewOrder never rejects and is
+    // bounded by a timeout, so the order is already safe here no matter what
+    // the mail provider does. See src/lib/mail.ts.
+    await notifyNewOrder({
+      orderNumber: order.orderNumber,
+      email,
+      phone,
+      subject,
+      description,
+      pages,
+      deadline: order.deadline,
+      service: service || 'editing',
+      coupon: coupon || null,
+      attachmentsCount: attachments?.length || 0,
+    });
 
     return NextResponse.json({
       success: true,
