@@ -333,6 +333,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/guides/harvard-referencing-uk`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.7 },
     { url: `${baseUrl}/guides/plan-uk-university-assignment`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.7 },
     { url: `${baseUrl}/guides/read-assessment-brief-australia`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.7 },
+
+    // Added 2026-10-09. The /subjects/engineering page already named "IEEE /
+    // Harvard / APA 7th" as the styles for that area while the site had no IEEE
+    // guide to link to, so the page named a style and then sent the reader
+    // nowhere. Listed at 0.8 rather than 0.7 because it is the only guide on the
+    // site covering the numeric system.
+    { url: `${baseUrl}/guides/ieee-referencing-australia`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.8 },
   ]
 
   // Dedicated university landing pages (dynamic route driven by

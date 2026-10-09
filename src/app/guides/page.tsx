@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 const guides = [
   ['APA 7 Referencing Guide for Australian Students', '/guides/apa-7-referencing-australia', 'Australia'],
   ['AGLC4 Referencing Basics for Australian Students', '/guides/aglc4-referencing-australia', 'Australia'],
+  ['IEEE Referencing Guide for Australian Engineering Students', '/guides/ieee-referencing-australia', 'Australia'],
   ['How to Read an Australian Assessment Brief', '/guides/read-assessment-brief-australia', 'Australia'],
   ['Harvard Referencing Guide for UK Students', '/guides/harvard-referencing-uk', 'UK'],
   ['How to Plan a UK University Assignment', '/guides/plan-uk-university-assignment', 'UK'],
