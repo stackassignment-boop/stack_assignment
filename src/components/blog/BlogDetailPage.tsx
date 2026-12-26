@@ -7,6 +7,7 @@ import Link from 'next/link';
 interface BlogDetailPageProps {
   slug: string;
   onNavigate?: (page: string) => void;
+  initialBlog?: Blog | null;
 }
 
 interface Blog {
@@ -25,9 +26,9 @@ interface Blog {
   };
 }
 
-export default function BlogDetailPage({ slug, onNavigate }: BlogDetailPageProps) {
-  const [blog, setBlog] = useState<Blog | null>(null);
-  const [loading, setLoading] = useState(true);
+export default function BlogDetailPage({ slug, onNavigate, initialBlog }: BlogDetailPageProps) {
+  const [blog, setBlog] = useState<Blog | null>(initialBlog ?? null);
+  const [loading, setLoading] = useState(initialBlog == null);
   const [error, setError] = useState<string | null>(null);
   const [apiResponse, setApiResponse] = useState<any>(null);
 
@@ -36,6 +37,12 @@ export default function BlogDetailPage({ slug, onNavigate }: BlogDetailPageProps
   // it. `stale` guards against a slug change landing out of order: without it a
   // slow response for the previous slug could overwrite the newer post.
   useEffect(() => {
+    // When the server already supplied the post (SSR), render it immediately
+    // and only re-fetch in the background to refresh view count / stale data.
+    if (initialBlog) {
+      setLoading(false);
+      return;
+    }
     let stale = false;
 
     const fetchBlog = async () => {
@@ -69,7 +76,7 @@ export default function BlogDetailPage({ slug, onNavigate }: BlogDetailPageProps
     return () => {
       stale = true;
     };
-  }, [slug]);
+  }, [slug, initialBlog]);
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-AU', {

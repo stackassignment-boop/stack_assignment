@@ -5,14 +5,20 @@ import SamplePreviewModal from './SamplePreviewModal'
 
 interface SamplePageClientProps {
   slug: string
+  initialSample?: any
 }
 
-export default function SamplePageClient({ slug }: SamplePageClientProps) {
-  const [sample, setSample] = useState<any>(null)
-  const [loading, setLoading] = useState(true)
+export default function SamplePageClient({ slug, initialSample }: SamplePageClientProps) {
+  const [sample, setSample] = useState<any>(initialSample ?? null)
+  const [loading, setLoading] = useState(initialSample == null)
   const [showPreview, setShowPreview] = useState(false)
 
   useEffect(() => {
+    if (initialSample) {
+      setLoading(false)
+      if (initialSample.fileName) setShowPreview(true)
+      return
+    }
     fetch(`/api/samples/${slug}`)
       .then(res => res.json())
       .then(data => {
@@ -26,7 +32,7 @@ export default function SamplePageClient({ slug }: SamplePageClientProps) {
         }
       })
       .catch(() => setLoading(false))
-  }, [slug])
+  }, [slug, initialSample])
 
   if (loading) {
     return (

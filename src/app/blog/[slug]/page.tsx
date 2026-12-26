@@ -66,5 +66,15 @@ export async function generateStaticParams() {
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params
-  return <BlogDetailPage slug={slug} />
+  let blog = null
+  try {
+    blog = await db.blog.findUnique({
+      where: { slug },
+      include: { author: { select: { id: true, name: true, avatar: true } } },
+    })
+    if (blog && !blog.isPublished) blog = null
+  } catch (e) {
+    console.error('Failed to fetch blog for SSR:', e)
+  }
+  return <BlogDetailPage slug={slug} initialBlog={blog} />
 }

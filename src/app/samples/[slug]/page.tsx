@@ -64,5 +64,12 @@ export async function generateStaticParams() {
 
 export default async function SamplePage({ params }: PageProps) {
   const { slug } = await params
-  return <SamplePageClient slug={slug} />
+  let sample = null
+  try {
+    sample = await db.sample.findUnique({ where: { slug } })
+    if (sample && !sample.isPublished) sample = null
+  } catch (e) {
+    console.error('Failed to fetch sample for SSR:', e)
+  }
+  return <SamplePageClient slug={slug} initialSample={sample} />
 }
