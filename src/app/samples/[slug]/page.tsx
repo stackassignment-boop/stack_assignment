@@ -62,6 +62,8 @@ export async function generateStaticParams() {
   }
 }
 
+export const dynamic = 'force-dynamic'
+
 export default async function SamplePage({ params }: PageProps) {
   const { slug } = await params
   let sample = null
