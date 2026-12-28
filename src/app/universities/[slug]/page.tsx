@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: `Assignment support for ${uni.name} students, matched to your unit outline and referencing style.`,
       url: `https://www.stackassignment.com/universities/${uni.slug}`,
       type: 'website',
-      locale: region.ogLocale,
+      locale: uni.country === 'United Kingdom' ? 'en_GB' : region.ogLocale,
     },
     // Templated from the slug. These pages are reachable with query strings
     // (campus filters, UTM tags) which would otherwise each look like a
